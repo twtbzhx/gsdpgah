@@ -3,7 +3,7 @@ name: TG Notify
 on:
   push:
     paths:
-      - 'results/jp.txt'
+      - 'results/tg_msg.txt' # 监听群晖传上来的消息文件
 
 jobs:
   notify:
@@ -17,36 +17,13 @@ jobs:
           TG_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT: ${{ secrets.TG_CHAT_ID }}
         run: |
-          # 读取测速结果文件
-          if [ ! -f results/jp.txt ]; then
-            echo "没有结果文件"
+          if [ ! -f results/tg_msg.txt ]; then
+            echo "没有消息文件，跳过"
             exit 0
           fi
           
-          # 统计数量
-          COUNT=$(wc -l < results/jp.txt)
-          
-          # 给每行加上 🔹 和 <code> 标签
-          RESULT_LIST=$(awk '{print "🔹 <code>"$0"</code>"}' results/jp.txt)
-          
-          # 获取当前时间 (北京时间为 UTC+8)
-          NOW=$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S')
-          
-          # 拼装华丽的消息
-          cat <<EOF > msg.txt
-          🚀 <b>CF 优选测速报告</b>
-          ━━━━━━━━━━━━━━
-          ✅ 达标节点数量：${COUNT} 个
-          ━━━━━━━━━━━━━━
-          🎯 <b>测试结果：</b>
-          ${RESULT_LIST}
-          ━━━━━━━━━━━━━━
-          📤 GitHub 已更新并同步
-          ⏰ 优选时间：${NOW}
-          EOF
-
-          # 发送给 TG
+          # 读取群晖写好的完整内容（包括完整的 JSON 返回值），原封不动发给 TG
           curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TG_CHAT}" \
             --data-urlencode "parse_mode=HTML" \
-            --data-urlencode "text@msg.txt"
+            --data-urlencode "text@results/tg_msg.txt"
