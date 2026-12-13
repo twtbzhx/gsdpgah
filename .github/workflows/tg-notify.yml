@@ -1,0 +1,51 @@
+name: TG Notify All
+
+on:
+  push:
+    paths:
+      - 'results/tg_scan.txt'
+      - 'results/tg_msg.txt'
+      - 'results/tg_hk_scan.txt'
+      - 'results/tg_msg_hk.txt'
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Send TG Message
+        env:
+          TG_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT_ID }}
+        run: |
+          # 1. 日本海选通知
+          if [ -f results/tg_scan.txt ]; then
+            curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TG_CHAT}" \
+              --data-urlencode "text@results/tg_scan.txt"
+          fi
+
+          # 2. 日本测速通知
+          if [ -f results/tg_msg.txt ]; then
+            curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TG_CHAT}" \
+              --data-urlencode "parse_mode=HTML" \
+              --data-urlencode "text@results/tg_msg.txt"
+          fi
+
+          # 3. 香港海选通知
+          if [ -f results/tg_hk_scan.txt ]; then
+            curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TG_CHAT}" \
+              --data-urlencode "text@results/tg_hk_scan.txt"
+          fi
+
+          # 4. 香港测速通知
+          if [ -f results/tg_msg_hk.txt ]; then
+            curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TG_CHAT}" \
+              --data-urlencode "parse_mode=HTML" \
+              --data-urlencode "text@results/tg_msg_hk.txt"
+          fi
