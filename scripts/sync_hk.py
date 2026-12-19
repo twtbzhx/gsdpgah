@@ -9,6 +9,9 @@ SOURCES = [
     ("https://raw.githubusercontent.com/KafeMars/best-ips-domains/main/CF-BestIPs-HK", False),
 ]
 LINE = re.compile(r"^(\d{1,3}(?:\.\d{1,3}){3}):(\d{1,5})(?:#(.*))?$")
+# Cloudflare official anycast IPs mixed into KafeMars list: cannot act as
+# third-party reverse proxies (Error 1034), keep them out of the HK pool.
+EXCLUDE_IPS = {"162.159.197.1", "162.159.198.1"}
 
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "hk-sync"})
@@ -29,6 +32,8 @@ for url, hk_only in SOURCES:
             continue
         ip, port, remark = m.group(1), int(m.group(2)), (m.group(3) or "")
         if hk_only and not remark.strip().upper().startswith("HK"):
+            continue
+        if ip in EXCLUDE_IPS:
             continue
         entries.add((tuple(int(x) for x in ip.split(".")), ip, port))
         n += 1
