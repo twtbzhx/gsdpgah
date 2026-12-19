@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """每天从 NiREvil/vless ProxyIP-Daily.md 日本章节提取纯IP。
-输出: alive-jp.txt(纯IP) / alive-jp-ip-port.txt(IP:443#HK)
+输出: alive-jp.txt(纯IP) / alive-jp-ip-port.txt(IP:443#JP)
 通知: 复用仓库已有的 TG_BOT_TOKEN / TG_CHAT_ID secrets。
 """
 import re, os, ipaddress, urllib.request, urllib.parse, pathlib
@@ -25,7 +25,7 @@ new = [ip for ip in ips if ip not in old]
 
 old_file.write_text("\n".join(ips) + "\n")
 pathlib.Path("alive-jp-ip-port.txt").write_text(
-    "\n".join(f"{ip}:443#HK" for ip in ips) + "\n")
+    "\n".join(f"{ip}:443#JP" for ip in ips) + "\n")
 
 msg = f"🇯🇵 NiREvil Daily 日本ProxyIP已更新：共{len(ips)}个，新增{len(new)}个"
 if new:
