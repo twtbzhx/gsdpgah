@@ -1,0 +1,28 @@
+name: HK Daily Sync
+
+on:
+  schedule:
+    - cron: "18 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 拉取NiREvil Daily香港IP
+        run: python3 sync_hk.py
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+
+      - name: 提交更新
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add alive-hk.txt alive-hk-ip-port.txt
+          git diff --cached --quiet || (git commit -m "sync HK daily $(date -u +%F)" && git push)
